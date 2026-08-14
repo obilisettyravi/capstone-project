@@ -16,6 +16,7 @@ import logging
 from typing import List, Dict
 
 import chromadb
+from chromadb.api.types import EmbeddingFunction
 from sentence_transformers import SentenceTransformer
 
 # Configure logging
@@ -35,6 +36,37 @@ EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 
 # Collection name
 COLLECTION_NAME = "zepto_policies"
+
+
+class SentenceTransformerEmbeddingFunction(EmbeddingFunction):
+    """
+    Custom embedding function for ChromaDB using sentence-transformers.
+    Wraps the embedding model in a ChromaDB-compatible interface.
+    """
+    def __init__(self, model_name: str = EMBEDDING_MODEL):
+        self.model = SentenceTransformer(model_name)
+        self.model_name = model_name
+    
+    def __call__(self, input):
+        """
+        Embed texts using sentence-transformers.
+        
+        Args:
+            input: List of texts to embed
+            
+        Returns:
+            List of embeddings (each embedding is a list of floats)
+        """
+        if isinstance(input, list) and all(isinstance(x, str) for x in input):
+            # Input is a list of strings
+            embeddings = self.model.encode(input, convert_to_numpy=True)
+            return embeddings.tolist()
+        else:
+            raise ValueError(f"Input must be a list of strings, got {type(input)}")
+    
+    def name(self) -> str:
+        """Return the name of this embedding function."""
+        return f"sentence-transformers-{self.model_name}"
 
 
 def load_documents() -> List[Dict[str, str]]:
@@ -100,16 +132,10 @@ def ingest_to_chromadb(chunks: List[Dict[str, str]]):
     logger.info("EMBEDDING & CHROMADB INGESTION")
     logger.info("="*80)
     
-    # Initialize embedding model (downloaded first time, cached locally)
+    # Initialize embedding function (sentence-transformers wrapped for ChromaDB)
     logger.info(f"\nLoading embedding model: {EMBEDDING_MODEL}...")
-    embedding_model = SentenceTransformer(EMBEDDING_MODEL)
+    embedding_fn = SentenceTransformerEmbeddingFunction(EMBEDDING_MODEL)
     logger.info(f"✓ Model loaded: {EMBEDDING_MODEL}")
-    
-    # Create embedding function for ChromaDB
-    def embed_function(texts):
-        """Embed texts using sentence-transformers."""
-        embeddings = embedding_model.encode(texts, convert_to_numpy=True)
-        return embeddings.tolist()
     
     # Initialize ChromaDB client
     logger.info("\nInitializing ChromaDB...")
@@ -121,7 +147,7 @@ def ingest_to_chromadb(chunks: List[Dict[str, str]]):
     logger.info(f"\nCreating/getting collection: {COLLECTION_NAME}...")
     collection = client.get_or_create_collection(
         name=COLLECTION_NAME,
-        embedding_function=embed_function
+        embedding_function=embedding_fn
     )
     logger.info(f"✓ Collection ready: {COLLECTION_NAME}")
     

@@ -33,27 +33,35 @@ except Exception as e:
     print(f"✗ FAILED: {e}")
     sys.exit(1)
 
-# Test Module 3 Corpus
-print("\n[3/3] Testing Module 3: Support Assistant Corpus")
+# Test Module 3 FastAPI
+print("\n[3/3] Testing Module 3: Support Assistant FastAPI")
 try:
-    from pathlib import Path
-    docs_dir = Path('support_assistant/docs')
-    doc_files = list(docs_dir.glob('doc_*.txt'))
-    if len(doc_files) == 8:
-        print(f"✓ PASSED: All 8 corpus documents found")
-    else:
-        raise Exception(f"Expected 8 docs, found {len(doc_files)}")
+    import json
+    import urllib.request
     
-    # Also verify ChromaDB exists if it was created
-    chroma_db_dir = Path('support_assistant/chroma_db')
-    if chroma_db_dir.exists():
-        chroma_files = list(chroma_db_dir.glob('*'))
-        if chroma_files:
-            print(f"✓ PASSED: ChromaDB storage initialized ({len(chroma_files)} items)")
+    # Test health endpoint
+    try:
+        response = urllib.request.urlopen('http://localhost:7860/health', timeout=2)
+        health_data = json.loads(response.read().decode())
+        if health_data.get('status') == 'healthy':
+            print(f"✓ PASSED: Health check successful")
+            print(f"  - Embedding model ready: {health_data.get('embedding_model_ready')}")
+            print(f"  - Collection ready: {health_data.get('collection_ready')}")
+            print(f"  - Documents in collection: {health_data.get('documents_in_collection')}")
         else:
-            print(f"✓ WARNING: ChromaDB directory exists but empty (run ingest_corpus.py to populate)")
-    else:
-        print(f"ℹ INFO: ChromaDB not yet initialized (run ingest_corpus.py first)")
+            raise Exception(f"Health check failed: {health_data}")
+    except urllib.error.URLError as e:
+        print(f"ℹ INFO: FastAPI server not running on port 7860")
+        print(f"         (To test: cd support_assistant && python main.py)")
+        # Fall back to corpus verification
+        from pathlib import Path
+        docs_dir = Path('support_assistant/docs')
+        doc_files = list(docs_dir.glob('doc_*.txt'))
+        chroma_db_dir = Path('support_assistant/chroma_db')
+        if len(doc_files) == 8 and chroma_db_dir.exists():
+            print(f"✓ PASSED: Corpus files and ChromaDB ready")
+        else:
+            raise Exception(f"Corpus incomplete: {len(doc_files)} docs, ChromaDB exists: {chroma_db_dir.exists()}")
 except Exception as e:
     print(f"✗ FAILED: {e}")
     sys.exit(1)

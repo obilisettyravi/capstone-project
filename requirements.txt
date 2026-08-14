@@ -5,7 +5,6 @@ requests==2.31.0
 beautifulsoup4==4.12.2
 lxml==4.9.3
 pandas==2.1.1
-sqlite3  # Built-in with Python
 
 # Module 2: Analytics Pipeline
 numpy==1.24.3

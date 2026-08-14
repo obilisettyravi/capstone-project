@@ -43,6 +43,17 @@ try:
         print(f"✓ PASSED: All 8 corpus documents found")
     else:
         raise Exception(f"Expected 8 docs, found {len(doc_files)}")
+    
+    # Also verify ChromaDB exists if it was created
+    chroma_db_dir = Path('support_assistant/chroma_db')
+    if chroma_db_dir.exists():
+        chroma_files = list(chroma_db_dir.glob('*'))
+        if chroma_files:
+            print(f"✓ PASSED: ChromaDB storage initialized ({len(chroma_files)} items)")
+        else:
+            print(f"✓ WARNING: ChromaDB directory exists but empty (run ingest_corpus.py to populate)")
+    else:
+        print(f"ℹ INFO: ChromaDB not yet initialized (run ingest_corpus.py first)")
 except Exception as e:
     print(f"✗ FAILED: {e}")
     sys.exit(1)

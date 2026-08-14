@@ -1,15 +1,81 @@
-# Zepto Data & AI Platform — Capstone Project
+# Zepto Data & AI Platform
 
-A complete end-to-end AI/ML platform demonstrating full-stack data engineering, analytics, and GenAI capabilities. This project comprises three interconnected modules: a data-engineering pipeline, an analytics platform with predictive modeling, and a document-grounded GenAI support assistant.
+<p align="center">
+   <strong>End-to-end data engineering, machine learning, and document-grounded GenAI in one production-style project.</strong>
+</p>
+
+<p align="center">
+   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11"></a>
+   <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-API-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI"></a>
+   <a href="https://www.trychroma.com/"><img src="https://img.shields.io/badge/ChromaDB-RAG-FF6F00?style=for-the-badge" alt="ChromaDB"></a>
+   <a href="https://github.com/langchain-ai/langgraph"><img src="https://img.shields.io/badge/LangGraph-Orchestration-1C3C3C?style=for-the-badge" alt="LangGraph"></a>
+</p>
+
+<p align="center">
+   <img src="https://img.shields.io/badge/Modules-3-7B2CBF?style=flat-square" alt="Three modules">
+   <img src="https://img.shields.io/badge/Books%20scraped-83-2A9D8F?style=flat-square" alt="83 books scraped">
+   <img src="https://img.shields.io/badge/Policy%20documents-8-E76F51?style=flat-square" alt="Eight policy documents">
+   <img src="https://img.shields.io/badge/Project-Educational-F4A261?style=flat-square" alt="Educational project">
+</p>
+
+> A complete AI/ML platform that moves from raw web data to predictive models and a live policy-aware support API.
+
+## Project Highlights
+
+| Capability | What this project demonstrates | Evidence |
+|---|---|---|
+| **Data Engineering** | Web scraping, validation, currency conversion, normalized storage, SQL | 83 books in SQLite with category relationships |
+| **Applied ML** | EDA, pipeline-based preprocessing, model comparison, imbalance handling, tuning | 3 classifiers, SMOTE comparison, and fare regression |
+| **GenAI / RAG** | Local embeddings, vector retrieval, intent routing, grounded responses | 8 policy documents indexed in ChromaDB |
+| **Backend Delivery** | Typed API contracts, health checks, Swagger docs, Docker support | FastAPI on port `7860` |
+
+## Architecture
+
+```mermaid
+flowchart LR
+      A[books.toscrape.com] --> B[Module 1<br/>ETL + SQLite]
+      B --> C[CSV / SQL / pandas verification]
+      D[Titanic dataset] --> E[Module 2<br/>EDA + ML pipelines]
+      E --> F[Random Forest<br/>joblib artifact]
+      G[8 Zepto policy documents] --> H[Module 3<br/>Sentence Transformers]
+      H --> I[ChromaDB retrieval]
+      I --> J[LangGraph routing]
+      J --> K[FastAPI /ask endpoint]
+      style B fill:#2a9d8f,color:#fff,stroke:#1f776d
+      style E fill:#457b9d,color:#fff,stroke:#315a73
+      style H fill:#e76f51,color:#fff,stroke:#b8543d
+      style K fill:#7b2cbf,color:#fff,stroke:#5b2190
+```
+
+## What Makes It Stand Out
+
+- **Complete lifecycle coverage**: ingestion, cleaning, persistence, analysis, modeling, retrieval, and serving.
+- **Reproducible ML workflow**: preprocessing is defined inside the training workflow and persisted with the estimator.
+- **Practical GenAI baseline**: mock mode works without an API key, while the optional Groq path is available for extension.
+- **Inspectable outputs**: SQLite data, CSV artifacts, charts, a serialized model, ChromaDB storage, and Swagger documentation.
+- **Submission-ready engineering**: modular scripts, Docker support, structured responses, and cross-module verification tests.
 
 ## Project Structure
 
 ```
-├── data_pipeline/          # Module 1: Scrape → Clean → Store → Query
-├── analytics/              # Module 2: EDA → Profile → Model → Evaluate
-├── support_assistant/      # Module 3: RAG Pipeline with LangGraph & FastAPI
-├── requirements.txt        # Consolidated dependencies for all modules
-└── README.md              # This file
+├── data_pipeline/
+│   ├── scrape_clean_load.py # Scrape, clean, normalize, query
+│   ├── zepto_books.db       # SQLite output
+│   └── scraped_books.csv    # Cleaned CSV backup
+├── analytics/
+│   ├── 01_eda.py            # Profile, clean, analyze, visualize
+│   ├── 02_modeling.py       # Train, tune, evaluate, persist models
+│   ├── titanic.csv          # Cleaned offline dataset
+│   └── best_pipeline.joblib # Saved preprocessing + classifier pipeline
+├── support_assistant/
+│   ├── ingest_corpus.py     # Embed policy documents into ChromaDB
+│   ├── langgraph_pipeline.py# Intent routing and RAG workflow
+│   ├── main.py              # FastAPI application
+│   ├── docs/                # Eight policy documents
+│   └── Dockerfile            # Container definition
+├── test_modules.py          # Cross-module verification
+├── requirements.txt         # Consolidated dependencies
+└── README.md
 ```
 
 ## Setup Instructions
@@ -47,7 +113,9 @@ pip install -r requirements.txt
 
 ## Module Overview
 
-### Module 1: Data Pipeline (25 marks) — `/data_pipeline`
+### Module 1 | Data Engineering | 25 marks
+
+`/data_pipeline`
 
 **Objective**: Implement a production-grade ETL pipeline: scrape → clean → convert → store → query.
 
@@ -68,19 +136,21 @@ pip install -r requirements.txt
 **How to Run**:
 ```bash
 cd data_pipeline
-python scrape_clean_load.py  # or jupyter notebook data_pipeline.ipynb
+python scrape_clean_load.py
 # Generates: zepto_books.db (SQLite database)
 ```
 
 **Deliverables**:
-- `scrape_clean_load.py` (or `.ipynb`): End-to-end scraping, cleaning, SQL queries
+- `scrape_clean_load.py`: End-to-end scraping, cleaning, SQL queries
 - `zepto_books.db`: SQLite database with normalized schema
 - Query output: 5+ SQL queries with results
 - `README.md` (this module level): Install/run steps and design decisions
 
 ---
 
-### Module 2: Analytics Pipeline (50 marks) — `/analytics`
+### Module 2 | Analytics & Machine Learning | 50 marks
+
+`/analytics`
 
 **Objective**: Complete predictive analytics workflow: load → profile → clean → visualize → model → evaluate.
 
@@ -107,13 +177,23 @@ python scrape_clean_load.py  # or jupyter notebook data_pipeline.ipynb
 **How to Run**:
 ```bash
 cd analytics
-python -m jupyter notebook 01_eda.ipynb        # Stage 1: Load, profile, clean, save CSV, EDA
-python -m jupyter notebook 02_modeling.ipynb   # Stage 2: Model, evaluate, save pipeline
-# Or: python run_analytics.py  (alternative single-script approach)
+python 01_eda.py       # Stage 1: Load, profile, clean, save CSV, EDA
+python 02_modeling.py  # Stage 2: Model, evaluate, save pipeline
 ```
 
+**Current model set**:
+- Logistic Regression for a linear baseline
+- Decision Tree for an interpretable non-linear model
+- Random Forest for the final classifier candidate
+- GridSearchCV-tuned Random Forest for hyperparameter comparison
+- Separate Linear Regression side-task for fare prediction
+
+The classification workflow uses a `ColumnTransformer` with median numeric imputation,
+standardization, categorical mode imputation, and one-hot encoding. The fitted preprocessing
+and Random Forest classifier are saved to `best_pipeline.joblib`.
+
 **Deliverables**:
-- `01_eda.ipynb` + `02_modeling.ipynb` (or single organized script)
+- `01_eda.py` + `02_modeling.py`
 - `titanic.csv`: Offline fallback (committed to repo)
 - Chart images: Generated plots as `.png` supporting artifacts
 - `best_pipeline.joblib`: Saved fitted pipeline (preprocessing + final estimator)
@@ -121,7 +201,9 @@ python -m jupyter notebook 02_modeling.ipynb   # Stage 2: Model, evaluate, save 
 
 ---
 
-### Module 3: Support Assistant (25 marks) — `/support_assistant`
+### Module 3 | RAG Support Assistant | 25 marks
+
+`/support_assistant`
 
 **Objective**: Document-grounded GenAI assistant: embed corpus → retrieve → generate structured JSON response.
 
@@ -196,14 +278,15 @@ curl -X POST http://localhost:7860/ask \
   -d '{"query": "What is the delivery fee?"}'
 
 # Optional: Enable real LLM calls (Groq free tier)
-set MOCK_LLM=0  # Windows
-export MOCK_LLM=0  # macOS/Linux
+set MOCK_LLM=0          # Windows Command Prompt
+$env:MOCK_LLM="0"       # Windows PowerShell
+export MOCK_LLM=0       # macOS/Linux
 python -m uvicorn main:app --reload --host 0.0.0.0 --port 7860
 ```
 
 **Docker**:
 ```bash
-cd support_assistant
+cd ..
 docker build -t zepto-assistant .
 docker run -p 7860:7860 zepto-assistant
 # Endpoint available at http://localhost:7860/ask
@@ -284,7 +367,7 @@ A production analytics team would use the cleaned data from Module 1, apply the 
 - [ ] `/analytics/` with EDA, modeling, comparison table, saved pipeline
 - [ ] `/support_assistant/` with corpus, LangGraph, FastAPI, Dockerfile
 - [ ] Feature branch created, committed to ≥2 times, merged back to main (visible in `git log --graph --all`)
-- [ ] All code in `.py` / `.ipynb` files; all written interpretation as Markdown (no external PDFs/images as primary deliverables)
+- [ ] All implementation code is in `.py` files; written interpretation is documented in Markdown
 - [ ] Each module has a README documenting its design decisions and results
 
 ---
@@ -305,8 +388,8 @@ python scrape_clean_load.py
 
 # 3. Analytics Pipeline
 cd ../analytics
-jupyter notebook 01_eda.ipynb
-jupyter notebook 02_modeling.ipynb
+python 01_eda.py
+python 02_modeling.py
 # Review plots and best_pipeline.joblib
 
 # 4. Support Assistant

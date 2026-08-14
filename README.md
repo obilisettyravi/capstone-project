@@ -23,7 +23,7 @@ A complete end-to-end AI/ML platform demonstrating full-stack data engineering, 
 
 1. **Clone the repository** (or initialize in your existing directory):
 ```bash
-cd d:\AI_ML_IIT_Patna\CapStone_Project
+cd CapStone_Project
 git clone <your-repo-url> .  # if cloning, or use existing init
 ```
 
@@ -293,7 +293,7 @@ A production analytics team would use the cleaned data from Module 1, apply the 
 
 ```bash
 # 1. Setup
-cd d:\AI_ML_IIT_Patna\CapStone_Project
+cd CapStone_Project
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
